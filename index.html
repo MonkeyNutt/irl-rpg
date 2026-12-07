@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171321">
+<title>IRL RPG — The Adventurer's Ledger</title>
+<style>
+:root{--bg:#100e18;--panel:#1b1827;--panel2:#242033;--line:#39334b;--gold:#e7bd68;--gold2:#a87932;--text:#f4efe5;--muted:#aaa2b6;--green:#85c69a;--red:#df8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3a2943 0,#171321 45%,#100e18 100%);color:var(--text);font:15px/1.5 Georgia,serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.crest{width:46px;height:46px;border:1px solid var(--gold2);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:25px;background:linear-gradient(145deg,#332942,#171321);box-shadow:0 0 24px #c18b3922}
+h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.04em}.subtitle{color:var(--muted);font:11px/1.3 system-ui;letter-spacing:.18em;text-transform:uppercase}
+.date{color:var(--muted);font:12px system-ui;text-align:right}
+.grid{display:grid;grid-template-columns:1.05fr 1.5fr;gap:16px}.panel{background:linear-gradient(155deg,#211d2e,#191624);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 32px #0003}
+.panel h2{font-size:17px;margin:0 0 14px;color:var(--gold);font-weight:normal;letter-spacing:.04em}
+.hero{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;padding:20px}
+.player{display:flex;gap:15px;align-items:center}.avatar{width:76px;height:76px;flex:0 0 76px;border-radius:18px;border:1px solid var(--gold2);background:linear-gradient(145deg,#483653,#211d2e);display:grid;place-items:center;font-size:38px}
+.eyebrow{font:10px system-ui;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}.player h2{font-size:24px;color:var(--text);margin:2px 0}.level{color:var(--gold);font: bold 12px system-ui;letter-spacing:.1em}
+.xpnum{font:12px system-ui;color:var(--muted);text-align:right}.bar{height:10px;border-radius:99px;background:#393347;overflow:hidden;margin-top:7px;border:1px solid #4a425b}.fill{height:100%;width:0;background:linear-gradient(90deg,#9b6a2b,#f2d38b);transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#171421;border:1px solid #393347;border-radius:12px;padding:12px}.stat strong{display:block;font:22px system-ui;color:var(--gold)}.stat span{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.quest-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{border:1px solid #665333;color:var(--gold);border-radius:99px;padding:4px 9px;font:10px system-ui;white-space:nowrap}
+.quest-list{display:grid;gap:9px}.quest{display:flex;align-items:center;gap:11px;padding:11px;background:#171421;border:1px solid #343044;border-radius:12px}.quest.done{opacity:.56}.quest.done .qtitle{text-decoration:line-through}.qicon{width:37px;height:37px;border-radius:10px;background:#2c2639;display:grid;place-items:center;font-size:19px;flex-shrink:0}.qbody{flex:1;min-width:0}.qtitle{font-size:14px}.qmeta{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.reward{font:11px system-ui;color:var(--gold);white-space:nowrap}.complete{border:1px solid #6c5734;background:#332a20;color:var(--gold);border-radius:9px;padding:7px 10px;font:11px system-ui}.complete:disabled{opacity:.45;cursor:default}
+.categories{display:grid;gap:10px}.catrow{display:grid;grid-template-columns:100px 1fr 35px;align-items:center;gap:8px;font:11px system-ui}.catbar{height:7px;background:#393347;border-radius:99px;overflow:hidden}.catbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6332,#e7bd68)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:1px solid var(--gold2);background:linear-gradient(180deg,#594329,#35291f);color:#ffe6ae;border-radius:10px;padding:9px 13px;font:12px system-ui}.btn.secondary{background:#252132;border-color:#4b435e;color:var(--text)}.btn:active{transform:translateY(1px)}
+.formrow{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;margin-top:12px}input,select{min-width:0;background:#12101a;border:1px solid #494157;color:var(--text);border-radius:9px;padding:9px;font:12px system-ui}
+.note{color:var(--muted);font:11px/1.5 system-ui;margin:10px 0 0}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #494157;border-radius:12px;font:12px system-ui}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#30263b;border:1px solid var(--gold2);padding:11px 16px;border-radius:12px;color:#ffe6ae;box-shadow:0 8px 30px #0008;display:none;z-index:5;font:13px system-ui}
+footer{text-align:center;color:#716a7e;font:10px system-ui;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.date{max-width:110px}.formrow{grid-template-columns:1fr 1fr}.formrow input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="crest">⚔</div><div><div class="subtitle">A personal campaign</div><h1>IRL RPG</h1></div></div><div class="date" id="today"></div></header>
+<section class="panel" id="authPanel" style="margin-bottom:16px">
+ <div class="quest-head"><h2>✦ Cloud Save & Player Account</h2><span class="pill" id="cloudStatus">NOT CONNECTED</span></div>
+ <p class="note" id="authMessage">Create an account or sign in to sync your character across devices.</p>
+ <div class="formrow" style="grid-template-columns:1fr 1fr">
+  <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
+  <input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6">
+ </div>
+ <div class="actions"><button class="btn" id="signInBtn" type="button">Sign in</button><button class="btn secondary" id="signUpBtn" type="button">Create account</button><button class="btn secondary" id="signOutBtn" type="button" style="display:none">Sign out</button></div>
+</section>
+<main class="grid">
+<section class="panel hero">
+ <div>
+  <div class="player"><div class="avatar">🛡️</div><div><div class="eyebrow">Your character</div><h2 id="playerName">The Adventurer</h2><div class="level" id="levelLabel">LEVEL 1 · NOVICE</div></div></div>
+  <div style="margin-top:18px"><div class="quest-head"><span class="eyebrow">Experience</span><span class="xpnum" id="xpLabel">0 / 100 XP</span></div><div class="bar"><div class="fill" id="xpFill"></div></div></div>
+ </div>
+ <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Quests done</span></div><div class="stat"><strong id="streakCount">0</strong><span>Day streak</span></div><div class="stat"><strong id="goldCount">0</strong><span>Gold earned</span></div></div>
+</section>
+<section class="panel">
+ <div class="quest-head"><h2>✦ Daily Quest Board</h2><span class="pill" id="questProgress">0 / 0 COMPLETE</span></div>
+ <div class="quest-list" id="questList"></div>
+ <div class="actions"><button class="btn" id="rerollBtn">↻ Generate today's quests</button><button class="btn secondary" id="resetDayBtn">Reset daily board</button></div>
+ <p class="note">Suggested quests are a starting point. Adjust them to fit your actual day. You earn XP once per quest.</p>
+</section>
+<section class="panel">
+ <h2>✦ Character Attributes</h2><div class="categories" id="attributes"></div>
+ <p class="note">Attributes grow when you complete quests in that category.</p>
+</section>
+<section class="panel">
+ <h2>✦ Add a Custom Quest</h2>
+ <form id="questForm">
+  <div class="formrow"><input id="taskName" maxlength="70" placeholder="Quest name (e.g. 30 min walk)" required><select id="taskCategory"><option>Fitness</option><option>Intelligence</option><option>Wealth</option><option>Career</option><option>Lifestyle</option><option>Relationships</option></select><select id="taskXP"><option value="10">10 XP</option><option value="15" selected>15 XP</option><option value="20">20 XP</option><option value="30">30 XP</option><option value="50">50 XP</option></select></div>
+  <div class="actions"><button class="btn" type="submit">＋ Add quest</button></div>
+ </form>
+</section>
+</main>
+<footer>Your progress is saved in this browser on this device · IRL RPG prototype v0.1</footer>
+</div><div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://aggogdyofsurtgxhwidm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_19Lh5v-VgZBsCNs6PMmWnQ_No-Zp5Mr";
+const cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let cloudSaveTimer = null;
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const defaults=[
+ {title:"Move your body for 20 minutes",cat:"Fitness",xp:20,icon:"🏃"},
+ {title:"Study or practice a useful skill",cat:"Intelligence",xp:25,icon:"📚"},
+ {title:"Review your spending or budget",cat:"Wealth",xp:15,icon:"🪙"},
+ {title:"Make progress on a career goal",cat:"Career",xp:20,icon:"🧭"},
+ {title:"Reset one area of your living space",cat:"Lifestyle",xp:15,icon:"🏡"},
+ {title:"Spend intentional time with someone",cat:"Relationships",xp:15,icon:"💛"}
+];
+const catIcons={Fitness:"🏋️",Intelligence:"📖",Wealth:"💰",Career:"🧭",Lifestyle:"🏡",Relationships:"💛"};
+const names=["Fitness","Intelligence","Wealth","Career","Lifestyle","Relationships"];
+function fresh(){return {xp:0,gold:0,totalDone:0,streak:0,lastCompleteDay:null,attributes:Object.fromEntries(names.map(n=>[n,0])),day:todayKey(),quests:defaults.slice(0,5).map((q,i)=>({...q,id:"d"+i,done:false}))}}
+let state;
+try{state=JSON.parse(localStorage.getItem("irlrpg-save"))||fresh()}catch{state=fresh()}
+function save(){
+ localStorage.setItem("irlrpg-save",JSON.stringify(state));
+ if(currentUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudSave,500)}
+}
+async function pushCloudSave(){
+ if(!currentUser)return;
+ const {error}=await cloud.from("player_saves").upsert({user_id:currentUser.id,save_data:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){setCloudStatus("SAVE ERROR");showAuthMessage("Cloud save failed: "+error.message)}
+ else setCloudStatus("SYNCED");
+}
+function setCloudStatus(label){$("cloudStatus").textContent=label}
+function showAuthMessage(message){$("authMessage").textContent=message}
+async function connectAccount(mode){
+ const email=$("authEmail").value.trim(), password=$("authPassword").value;
+ if(!email||password.length<6){showAuthMessage("Enter a valid email and a password with at least 6 characters.");return}
+ showAuthMessage(mode==="signup"?"Creating your account…":"Signing in…");
+ const result=mode==="signup"?await cloud.auth.signUp({email,password}):await cloud.auth.signInWithPassword({email,password});
+ if(result.error){showAuthMessage(result.error.message);return}
+ if(mode==="signup"&&!result.data.session){showAuthMessage("Account created! Check your email for a confirmation link, then return here and sign in.");return}
+ await handleSignedIn(result.data.user || result.data.session?.user);
+}
+async function handleSignedIn(user){
+ if(!user)return;
+ currentUser=user;
+ $("signInBtn").style.display="none";$("signUpBtn").style.display="none";$("signOutBtn").style.display="inline-block";
+ $("authEmail").style.display="none";$("authPassword").style.display="none";
+ showAuthMessage("Signed in as "+user.email+". Loading your cloud save…");setCloudStatus("CONNECTING");
+ const {data,error}=await cloud.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
+ if(error){setCloudStatus("DATABASE ERROR");showAuthMessage("Signed in, but couldn't load your save: "+error.message+". Check Data API permissions.");return}
+ if(data?.save_data){state=data.save_data;localStorage.setItem("irlrpg-save",JSON.stringify(state));showAuthMessage("Cloud save loaded. Your character is synced across devices.");setCloudStatus("SYNCED");render()}
+ else {showAuthMessage("No cloud save found. Uploading this device's current character as your first cloud save…");await pushCloudSave();showAuthMessage("Your current character is now saved to the cloud. Use this same account on your other devices.")}
+}
+async function initializeAuth(){
+ const {data:{session}}=await cloud.auth.getSession();
+ if(session?.user)await handleSignedIn(session.user);
+ cloud.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!currentUser)handleSignedIn(session.user)});
+}
+$("signInBtn").addEventListener("click",()=>connectAccount("signin"));
+$("signUpBtn").addEventListener("click",()=>connectAccount("signup"));
+$("signOutBtn").addEventListener("click",async()=>{await cloud.auth.signOut();currentUser=null;$("signInBtn").style.display="inline-block";$("signUpBtn").style.display="inline-block";$("signOutBtn").style.display="none";$("authEmail").style.display="block";$("authPassword").style.display="block";setCloudStatus("SIGNED OUT");showAuthMessage("Signed out. Your local browser copy remains available.")});
+function levelInfo(xp){let level=1,remaining=xp;while(remaining>=level*100){remaining-=level*100;level++}return {level,into:remaining,need:level*100}}
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",2300)}
+function rotateIfNewDay(){if(state.day!==todayKey()){state.day=todayKey();state.quests=makeSuggestions();save()}}
+function makeSuggestions(){let pool=defaults.slice().sort(()=>Math.random()-.5);return pool.slice(0,5).map((q,i)=>({...q,id:"d"+Date.now()+i,done:false}))}
+function render(){
+ rotateIfNewDay();let l=levelInfo(state.xp);$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("levelLabel").textContent=`LEVEL ${l.level} · ${l.level<3?"NOVICE":l.level<6?"ADVENTURER":l.level<10?"VETERAN":"HERO"}`;
+ $("xpLabel").textContent=`${l.into} / ${l.need} XP`; $("xpFill").style.width=(l.into/l.need*100)+"%";
+ $("doneCount").textContent=state.totalDone;$("streakCount").textContent=state.streak;$("goldCount").textContent=state.gold;
+ let done=state.quests.filter(q=>q.done).length;$("questProgress").textContent=`${done} / ${state.quests.length} COMPLETE`;
+ $("questList").innerHTML=state.quests.length?state.quests.map(q=>`<div class="quest ${q.done?"done":""}"><div class="qicon">${q.icon||catIcons[q.cat]||"✦"}</div><div class="qbody"><div class="qtitle">${esc(q.title)}</div><div class="qmeta">${esc(q.cat)}</div></div><div class="reward">+${q.xp} XP</div><button class="complete" data-id="${q.id}" ${q.done?"disabled":""}>${q.done?"Done":"Complete"}</button></div>`).join(""):`<div class="empty">No quests yet. Generate a quest board or add your own.</div>`;
+ $("attributes").innerHTML=names.map(n=>`<div class="catrow"><span>${catIcons[n]} ${n}</span><div class="catbar"><i style="width:${Math.min(100,state.attributes[n]||0)}%"></i></div><span>${state.attributes[n]||0}</span></div>`).join("");
+ save();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("questList").addEventListener("click",e=>{let b=e.target.closest("button[data-id]");if(!b)return;let q=state.quests.find(q=>q.id===b.dataset.id);if(!q||q.done)return;q.done=true;state.xp+=q.xp;state.gold+=Math.max(1,Math.round(q.xp/5));state.totalDone++;state.attributes[q.cat]=(state.attributes[q.cat]||0)+Math.max(5,Math.round(q.xp/2));let today=todayKey();if(state.lastCompleteDay!==today){let yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);let y=yesterday.toLocaleDateString("en-CA");state.streak=state.lastCompleteDay===y?state.streak+1:1;state.lastCompleteDay=today}let old=levelInfo(state.xp-q.xp).level,newL=levelInfo(state.xp).level;save();render();toast(newL>old?`LEVEL UP! You reached level ${newL}! ✨`:`Quest complete! +${q.xp} XP · +${Math.max(1,Math.round(q.xp/5))} gold`)});
+$("rerollBtn").addEventListener("click",()=>{if(state.quests.some(q=>q.done)&&!confirm("Replace today's board? Completed quests will disappear, but earned XP stays."))return;state.quests=makeSuggestions();save();render();toast("A fresh set of quests awaits.")});
+$("resetDayBtn").addEventListener("click",()=>{if(!confirm("Reset today's quest board? Earned XP and completed quest history totals will stay."))return;state.quests=makeSuggestions();save();render();toast("Daily board reset.")});
+$("questForm").addEventListener("submit",e=>{e.preventDefault();let title=$("taskName").value.trim();if(!title)return;let cat=$("taskCategory").value,xp=Number($("taskXP").value);state.quests.push({id:"c"+Date.now(),title,cat,xp,icon:catIcons[cat],done:false});$("taskName").value="";save();render();toast("Quest added to your board.")});
+render();
+initializeAuth();
+</script>
+</body></html>
