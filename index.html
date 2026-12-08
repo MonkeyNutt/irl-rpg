@@ -30,6 +30,18 @@ h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.04em}.subtitle{color:
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#30263b;border:1px solid var(--gold2);padding:11px 16px;border-radius:12px;color:#ffe6ae;box-shadow:0 8px 30px #0008;display:none;z-index:5;font:13px system-ui}
 footer{text-align:center;color:#716a7e;font:10px system-ui;margin-top:18px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.date{max-width:110px}.formrow{grid-template-columns:1fr 1fr}.formrow input:first-child{grid-column:1/-1}}
+
+.shop-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.item-card{background:#171421;border:1px solid #393347;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.item-top{display:flex;align-items:center;gap:9px}.item-icon{font-size:25px}.item-name{font-size:13px;color:var(--text)}.item-meta{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.item-desc{font:11px/1.4 system-ui;color:var(--muted);min-height:30px}.item-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.item-actions button{font:10px system-ui;padding:6px 9px;border-radius:8px;border:1px solid var(--gold2);background:#332a20;color:#ffe6ae}
+.item-actions button:disabled{opacity:.4;cursor:default}
+.equipment-list{display:grid;gap:8px}.equip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:#171421;border:1px solid #343044;border-radius:10px;font:11px system-ui}
+.equip-row span:first-child{color:var(--muted)}.equip-row strong{color:var(--gold);font-weight:normal}
+@media(max-width:600px){.shop-layout{grid-template-columns:1fr}.item-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -70,7 +82,7 @@ footer{text-align:center;color:#716a7e;font:10px system-ui;margin-top:18px}
  </form>
 </section>
 </main>
-<footer>Your progress is saved in this browser on this device · IRL RPG prototype v0.1</footer>
+<footer>Your character, quests, and gear are saved to your account · IRL RPG v0.3</footer>
 </div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -91,9 +103,16 @@ const defaults=[
 ];
 const catIcons={Fitness:"🏋️",Intelligence:"📖",Wealth:"💰",Career:"🧭",Lifestyle:"🏡",Relationships:"💛"};
 const names=["Fitness","Intelligence","Wealth","Career","Lifestyle","Relationships"];
-function fresh(){return {xp:0,gold:0,totalDone:0,streak:0,lastCompleteDay:null,attributes:Object.fromEntries(names.map(n=>[n,0])),day:todayKey(),quests:defaults.slice(0,5).map((q,i)=>({...q,id:"d"+i,done:false}))}}
+function fresh(){return {xp:0,gold:0,totalDone:0,streak:0,lastCompleteDay:null,attributes:Object.fromEntries(names.map(n=>[n,0])),day:todayKey(),quests:defaults.slice(0,5).map((q,i)=>({...q,id:"d"+i,done:false})),inventory:[],equipped:{weapon:null,head:null,chest:null,feet:null,accessory:null}}}
 let state;
 try{state=JSON.parse(localStorage.getItem("irlrpg-save"))||fresh()}catch{state=fresh()}
+function normalizeState(){
+ if(!Array.isArray(state.inventory))state.inventory=[];
+ if(!state.equipped)state.equipped={};
+ ["weapon","head","chest","feet","accessory"].forEach(slot=>{if(!(slot in state.equipped))state.equipped[slot]=null});
+ if(typeof state.gold!=="number")state.gold=0;
+}
+normalizeState();
 function save(){
  localStorage.setItem("irlrpg-save",JSON.stringify(state));
  if(currentUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudSave,500)}
@@ -123,7 +142,7 @@ async function handleSignedIn(user){
  showAuthMessage("Signed in as "+user.email+". Loading your cloud save…");setCloudStatus("CONNECTING");
  const {data,error}=await cloud.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
  if(error){setCloudStatus("DATABASE ERROR");showAuthMessage("Signed in, but couldn't load your save: "+error.message+". Check Data API permissions.");return}
- if(data?.save_data){state=data.save_data;localStorage.setItem("irlrpg-save",JSON.stringify(state));showAuthMessage("Cloud save loaded. Your character is synced across devices.");setCloudStatus("SYNCED");render()}
+ if(data?.save_data){state=data.save_data;normalizeState();localStorage.setItem("irlrpg-save",JSON.stringify(state));showAuthMessage("Cloud save loaded. Your character is synced across devices.");setCloudStatus("SYNCED");render()}
  else {showAuthMessage("No cloud save found. Uploading this device's current character as your first cloud save…");await pushCloudSave();showAuthMessage("Your current character is now saved to the cloud. Use this same account on your other devices.")}
 }
 async function initializeAuth(){
@@ -134,6 +153,47 @@ async function initializeAuth(){
 $("signInBtn").addEventListener("click",()=>connectAccount("signin"));
 $("signUpBtn").addEventListener("click",()=>connectAccount("signup"));
 $("signOutBtn").addEventListener("click",async()=>{await cloud.auth.signOut();currentUser=null;$("signInBtn").style.display="inline-block";$("signUpBtn").style.display="inline-block";$("signOutBtn").style.display="none";$("authEmail").style.display="block";$("authPassword").style.display="block";setCloudStatus("SIGNED OUT");showAuthMessage("Signed out. Your local browser copy remains available.")});
+
+const gearCatalog=[
+ {id:"wood_sword",name:"Wooden Sword",icon:"🗡️",slot:"weapon",slotName:"Weapon",price:25,rarity:"Common",desc:"A simple blade for a new adventurer."},
+ {id:"iron_sword",name:"Iron Sword",icon:"⚔️",slot:"weapon",slotName:"Weapon",price:100,rarity:"Uncommon",desc:"A dependable weapon forged from iron."},
+ {id:"leather_cap",name:"Leather Cap",icon:"🪖",slot:"head",slotName:"Head",price:40,rarity:"Common",desc:"Light protection for the road ahead."},
+ {id:"iron_helm",name:"Iron Helmet",icon:"⛑️",slot:"head",slotName:"Head",price:60,rarity:"Uncommon",desc:"A sturdy helmet for dangerous quests."},
+ {id:"leather_armor",name:"Leather Armor",icon:"🥋",slot:"chest",slotName:"Chest",price:75,rarity:"Common",desc:"Flexible armor for everyday adventures."},
+ {id:"iron_boots",name:"Iron Boots",icon:"🥾",slot:"feet",slotName:"Feet",price:55,rarity:"Common",desc:"Tough boots built for long journeys."},
+ {id:"adventurer_ring",name:"Adventurer's Ring",icon:"💍",slot:"accessory",slotName:"Accessory",price:150,rarity:"Rare",desc:"A keepsake for a committed adventurer."}
+];
+function itemById(id){return gearCatalog.find(item=>item.id===id)}
+function renderInventory(){
+ const slots=[["weapon","Weapon"],["head","Head"],["chest","Chest"],["feet","Feet"],["accessory","Accessory"]];
+ $("equipmentList").innerHTML=slots.map(([slot,label])=>{
+  const item=itemById(state.equipped[slot]);
+  return `<div class="equip-row"><span>${label}</span><strong>${item?item.icon+" "+esc(item.name):"Empty"}</strong>${item?`<button class="complete" data-unequip="${slot}">Unequip</button>`:""}</div>`;
+ }).join("");
+ const counts={};state.inventory.forEach(id=>counts[id]=(counts[id]||0)+1);
+ const owned=Object.keys(counts).map(id=>({item:itemById(id),count:counts[id]})).filter(x=>x.item);
+ $("inventoryCount").textContent=`${state.inventory.length} ITEMS`;
+ $("inventoryList").innerHTML=owned.length?owned.map(({item,count})=>`<div class="item-card"><div class="item-top"><span class="item-icon">${item.icon}</span><div><div class="item-name">${esc(item.name)}</div><div class="item-meta">${item.slotName} · ${item.rarity}</div></div></div><div class="item-desc">${esc(item.desc)}</div><div class="item-actions"><span class="item-meta">Owned: ${count}</span><button data-equip="${item.id}">Equip</button></div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">Your backpack is empty. Visit the marketplace to find your first item.</div>`;
+ $("shopList").innerHTML=gearCatalog.map(item=>{
+  const owned=state.inventory.includes(item.id);
+  return `<div class="item-card"><div class="item-top"><span class="item-icon">${item.icon}</span><div><div class="item-name">${esc(item.name)}</div><div class="item-meta">${item.slotName} · ${item.rarity}</div></div></div><div class="item-desc">${esc(item.desc)}</div><div class="item-actions"><span class="reward">🪙 ${item.price} gold</span><button data-buy="${item.id}" ${state.gold<item.price?"disabled":""}>${owned?"Buy another":"Buy"}</button></div></div>`;
+ }).join("");
+}
+$("inventoryList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-equip]");if(!b)return;
+ const item=itemById(b.dataset.equip);if(!item||!state.inventory.includes(item.id))return;
+ state.equipped[item.slot]=item.id;save();render();toast(item.name+" equipped!");
+});
+$("equipmentList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-unequip]");if(!b)return;
+ state.equipped[b.dataset.unequip]=null;save();render();toast("Item unequipped.");
+});
+$("shopList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-buy]");if(!b)return;
+ const item=itemById(b.dataset.buy);if(!item||state.gold<item.price)return;
+ state.gold-=item.price;state.inventory.push(item.id);save();render();toast("Purchased "+item.name+"!");
+});
+
 function levelInfo(xp){let level=1,remaining=xp;while(remaining>=level*100){remaining-=level*100;level++}return {level,into:remaining,need:level*100}}
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",2300)}
 function rotateIfNewDay(){if(state.day!==todayKey()){state.day=todayKey();state.quests=makeSuggestions();save()}}
@@ -146,6 +206,7 @@ function render(){
  let done=state.quests.filter(q=>q.done).length;$("questProgress").textContent=`${done} / ${state.quests.length} COMPLETE`;
  $("questList").innerHTML=state.quests.length?state.quests.map(q=>`<div class="quest ${q.done?"done":""}"><div class="qicon">${q.icon||catIcons[q.cat]||"✦"}</div><div class="qbody"><div class="qtitle">${esc(q.title)}</div><div class="qmeta">${esc(q.cat)}</div></div><div class="reward">+${q.xp} XP</div><button class="complete" data-id="${q.id}" ${q.done?"disabled":""}>${q.done?"Done":"Complete"}</button></div>`).join(""):`<div class="empty">No quests yet. Generate a quest board or add your own.</div>`;
  $("attributes").innerHTML=names.map(n=>`<div class="catrow"><span>${catIcons[n]} ${n}</span><div class="catbar"><i style="width:${Math.min(100,state.attributes[n]||0)}%"></i></div><span>${state.attributes[n]||0}</span></div>`).join("");
+ renderInventory();
  save();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
