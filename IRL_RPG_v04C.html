@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21180f">
+<title>IRL RPG — The Adventurer’s Chronicle</title>
+<style>
+:root{--bg:#100e18;--panel:#1b1827;--panel2:#242033;--line:#39334b;--gold:#e7bd68;--gold2:#a87932;--text:#f4efe5;--muted:#aaa2b6;--green:#85c69a;--red:#df8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#3a2943 0,#171321 45%,#100e18 100%);color:var(--text);font:15px/1.5 Georgia,serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1120px;margin:auto;padding:22px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.crest{width:46px;height:46px;border:1px solid var(--gold2);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:25px;background:linear-gradient(145deg,#332942,#171321);box-shadow:0 0 24px #c18b3922}
+h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.04em}.subtitle{color:var(--muted);font:11px/1.3 system-ui;letter-spacing:.18em;text-transform:uppercase}
+.date{color:var(--muted);font:12px system-ui;text-align:right}
+.grid{display:grid;grid-template-columns:1.05fr 1.5fr;gap:16px}.panel{background:linear-gradient(155deg,#211d2e,#191624);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 32px #0003}
+.panel h2{font-size:17px;margin:0 0 14px;color:var(--gold);font-weight:normal;letter-spacing:.04em}
+.hero{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;padding:20px}
+.player{display:flex;gap:15px;align-items:center}.avatar{width:76px;height:76px;flex:0 0 76px;border-radius:18px;border:1px solid var(--gold2);background:linear-gradient(145deg,#483653,#211d2e);display:grid;place-items:center;font-size:38px}
+.eyebrow{font:10px system-ui;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}.player h2{font-size:24px;color:var(--text);margin:2px 0}.level{color:var(--gold);font: bold 12px system-ui;letter-spacing:.1em}
+.xpnum{font:12px system-ui;color:var(--muted);text-align:right}.bar{height:10px;border-radius:99px;background:#393347;overflow:hidden;margin-top:7px;border:1px solid #4a425b}.fill{height:100%;width:0;background:linear-gradient(90deg,#9b6a2b,#f2d38b);transition:width .35s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#171421;border:1px solid #393347;border-radius:12px;padding:12px}.stat strong{display:block;font:22px system-ui;color:var(--gold)}.stat span{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.quest-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{border:1px solid #665333;color:var(--gold);border-radius:99px;padding:4px 9px;font:10px system-ui;white-space:nowrap}
+.quest-list{display:grid;gap:9px}.quest{display:flex;align-items:center;gap:11px;padding:11px;background:#171421;border:1px solid #343044;border-radius:12px}.quest.done{opacity:.56}.quest.done .qtitle{text-decoration:line-through}.qicon{width:37px;height:37px;border-radius:10px;background:#2c2639;display:grid;place-items:center;font-size:19px;flex-shrink:0}.qbody{flex:1;min-width:0}.qtitle{font-size:14px}.qmeta{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.reward{font:11px system-ui;color:var(--gold);white-space:nowrap}.complete{border:1px solid #6c5734;background:#332a20;color:var(--gold);border-radius:9px;padding:7px 10px;font:11px system-ui}.complete:disabled{opacity:.45;cursor:default}
+.categories{display:grid;gap:10px}.catrow{display:grid;grid-template-columns:100px 1fr 35px;align-items:center;gap:8px;font:11px system-ui}.catbar{height:7px;background:#393347;border-radius:99px;overflow:hidden}.catbar i{display:block;height:100%;background:linear-gradient(90deg,#8a6332,#e7bd68)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.btn{border:1px solid var(--gold2);background:linear-gradient(180deg,#594329,#35291f);color:#ffe6ae;border-radius:10px;padding:9px 13px;font:12px system-ui}.btn.secondary{background:#252132;border-color:#4b435e;color:var(--text)}.btn:active{transform:translateY(1px)}
+.formrow{display:grid;grid-template-columns:1fr 120px 90px;gap:8px;margin-top:12px}input,select{min-width:0;background:#12101a;border:1px solid #494157;color:var(--text);border-radius:9px;padding:9px;font:12px system-ui}
+.note{color:var(--muted);font:11px/1.5 system-ui;margin:10px 0 0}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #494157;border-radius:12px;font:12px system-ui}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#30263b;border:1px solid var(--gold2);padding:11px 16px;border-radius:12px;color:#ffe6ae;box-shadow:0 8px 30px #0008;display:none;z-index:5;font:13px system-ui}
+footer{text-align:center;color:#716a7e;font:10px system-ui;margin-top:18px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.date{max-width:110px}.formrow{grid-template-columns:1fr 1fr}.formrow input:first-child{grid-column:1/-1}}
+
+.shop-layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.item-card{background:#171421;border:1px solid #393347;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.item-top{display:flex;align-items:center;gap:9px}.item-icon{font-size:25px}.item-name{font-size:13px;color:var(--text)}.item-meta{font:10px system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.item-desc{font:11px/1.4 system-ui;color:var(--muted);min-height:30px}.item-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto}
+.item-actions button{font:10px system-ui;padding:6px 9px;border-radius:8px;border:1px solid var(--gold2);background:#332a20;color:#ffe6ae}
+.item-actions button:disabled{opacity:.4;cursor:default}
+.battle-log{min-height:38px}.battle-actions button:disabled{opacity:.4}@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)!important}}.equipment-list{display:grid;gap:8px}.equip-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:#171421;border:1px solid #343044;border-radius:10px;font:11px system-ui}
+.equip-row span:first-child{color:var(--muted)}.equip-row strong{color:var(--gold);font-weight:normal}
+@media(max-width:600px){.shop-layout{grid-template-columns:1fr}.item-grid{grid-template-columns:1fr 1fr}}
+
+
+/* Classic tabletop fantasy visual theme */
+:root{--bg:#17130e;--panel:#2b2118;--panel2:#382a1c;--line:#80613b;--gold:#e8c77d;--gold2:#a77a3e;--text:#f3e7c9;--muted:#b9a789;--green:#8da66b;--red:#c77b63}
+body{background:radial-gradient(ellipse at 50% -18%,#665033 0,#302317 34%,#17130e 78%),#17130e;color:var(--text);font-family:Georgia,"Times New Roman",serif}
+.app{position:relative}
+header{padding:12px 14px;border:1px solid #8b6b42;border-radius:14px;background:linear-gradient(120deg,#382719ee,#21180fee),repeating-linear-gradient(45deg,#ffffff08 0 1px,transparent 1px 5px);box-shadow:0 8px 24px #0007}
+.crest{border-radius:50%;background:radial-gradient(circle,#69502d,#21180f);border:2px solid #c29a55;box-shadow:inset 0 0 0 3px #21180f,0 0 0 1px #d8b56d;color:#f1d18c}
+h1,.panel h2,.player h2{font-family:Georgia,"Times New Roman",serif;text-shadow:0 1px 0 #0008}
+h1{letter-spacing:.08em;text-transform:uppercase;color:#f1d89f}
+.subtitle{color:#d1b47d}
+.panel{background:linear-gradient(145deg,#3a2b1d 0%,#2b2118 58%,#241a13 100%);border:1px solid #80613b;border-radius:10px;box-shadow:inset 0 0 0 2px #17110b,inset 0 0 0 3px #725432,0 10px 26px #0006;position:relative}
+.panel h2{color:#e8c77d;border-bottom:1px solid #755632;padding-bottom:8px}
+.hero{background:linear-gradient(120deg,#45321f,#2b2118 55%,#1e1a12)}
+.avatar{border-radius:50%;background:radial-gradient(circle at 35% 25%,#6e5838,#241a12);border:2px solid #c49a56;box-shadow:inset 0 0 0 3px #261b12}
+.stat,.quest,.item-card,.equip-row{background:linear-gradient(145deg,#211911,#302317);border:1px solid #725332;border-radius:8px}
+.stat strong,.level,.reward,.item-name{color:#e8c77d}
+.bar{background:#17130e;border-color:#80613b}
+.fill,.catbar i{background:linear-gradient(90deg,#6e8b50,#c1a45e)}
+.pill{border-color:#a77a3e;color:#e8c77d;border-radius:4px}
+.qicon{background:#4a3823;border:1px solid #80613b;border-radius:50%}
+.btn,.item-actions button,.complete{background:linear-gradient(180deg,#806039,#49321d);border:1px solid #c09a5a;color:#f7e7bd;border-radius:5px;font-family:Georgia,"Times New Roman",serif;box-shadow:inset 0 1px #ffffff22}
+.btn.secondary{background:linear-gradient(180deg,#39432b,#222b1b);border-color:#758a55;color:#e8e7c6}
+input,select{background:#1b150f;border:1px solid #80613b;color:#f3e7c9;border-radius:5px}
+.empty{border-color:#80613b;color:#c7b38e}
+.toast{background:#382719;border:1px solid #c09a5a;color:#f7e7bd;border-radius:5px}
+.equip-row strong{color:#e8c77d}
+.rarity-common{color:#c9c0ad!important}.rarity-uncommon{color:#82c98e!important}.rarity-rare{color:#79b8ed!important}.rarity-epic{color:#c49af2!important}.loot-summary{margin-top:10px;padding:12px;border:1px solid #a77a3e;background:linear-gradient(145deg,#302416,#21180f);border-radius:8px}.loot-summary strong{color:#e8c77d}.loot-line{font:12px/1.6 system-ui;color:#e9ddc4}
+@media(max-width:600px){header{align-items:flex-start}.brand{gap:9px}}
+
+
+.battle-turn{display:inline-block;padding:5px 9px;border:1px solid #c09a5a;border-radius:5px;color:#f1d89f}
+.intent-line{padding:7px 9px;background:#1b150f;border:1px solid #80613b;border-radius:6px;color:#e8c77d}
+#battleActions button:disabled{opacity:.42;filter:grayscale(.7);cursor:not-allowed}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="crest">🐉</div><div><div class="subtitle">THE ADVENTURER’S CAMPAIGN</div><h1>IRL RPG</h1></div></div><div class="date" id="today"></div></header>
+<section class="panel" id="authPanel" style="margin-bottom:16px">
+ <div class="quest-head"><h2>✦ Cloud Save & Player Account</h2><span class="pill" id="cloudStatus">NOT CONNECTED</span></div>
+ <p class="note" id="authMessage">Create an account or sign in to sync your character across devices.</p>
+ <div class="formrow" style="grid-template-columns:1fr 1fr">
+  <input id="authEmail" type="email" placeholder="Email address" autocomplete="email">
+  <input id="authPassword" type="password" placeholder="Password (at least 6 characters)" autocomplete="current-password" minlength="6">
+ </div>
+ <div class="actions"><button class="btn" id="signInBtn" type="button">Sign in</button><button class="btn secondary" id="signUpBtn" type="button">Create account</button><button class="btn secondary" id="signOutBtn" type="button" style="display:none">Sign out</button></div>
+</section>
+<main class="grid">
+<section class="panel hero">
+ <div>
+  <div class="player"><div class="avatar">🧙‍♂️</div><div><div class="eyebrow">Your character</div><h2 id="playerName">The Adventurer</h2><div class="level" id="levelLabel">LEVEL 1 · NOVICE</div></div></div>
+  <div style="margin-top:18px"><div class="quest-head"><span class="eyebrow">Experience</span><span class="xpnum" id="xpLabel">0 / 100 XP</span></div><div class="bar"><div class="fill" id="xpFill"></div></div></div>
+ </div>
+ <div class="stats"><div class="stat"><strong id="doneCount">0</strong><span>Quests done</span></div><div class="stat"><strong id="streakCount">0</strong><span>Day streak</span></div><div class="stat"><strong id="goldCount">0</strong><span>Gold earned</span></div></div>
+</section>
+<section class="panel">
+ <div class="quest-head"><h2>✦ Daily Quest Board</h2><span class="pill" id="questProgress">0 / 0 COMPLETE</span></div>
+ <div class="quest-list" id="questList"></div>
+ <div class="actions"><button class="btn" id="rerollBtn">↻ Generate today's quests</button><button class="btn secondary" id="resetDayBtn">Reset daily board</button></div>
+ <p class="note">Suggested quests are a starting point. Adjust them to fit your actual day. You earn XP once per quest.</p>
+</section>
+<section class="panel">
+ <h2>✦ Character Attributes</h2><div class="categories" id="attributes"></div>
+ <p class="note">Attributes grow when you complete quests in that category.</p>
+</section>
+<section class="panel">
+ <h2>✦ Add a Custom Quest</h2>
+ <form id="questForm">
+  <div class="formrow"><input id="taskName" maxlength="70" placeholder="Quest name (e.g. 30 min walk)" required><select id="taskCategory"><option>Fitness</option><option>Intelligence</option><option>Wealth</option><option>Career</option><option>Lifestyle</option></select><select id="taskXP"><option value="10">10 XP</option><option value="15" selected>15 XP</option><option value="20">20 XP</option><option value="30">30 XP</option><option value="50">50 XP</option></select></div>
+  <div class="actions"><button class="btn" type="submit">＋ Add quest</button></div>
+ </form>
+</section>
+<section class="panel" style="grid-column:1/-1">
+ <div class="quest-head"><h2>✦ Adventurer Status</h2><span class="pill">YOUR REAL-LIFE PROGRESS POWERS YOUR HERO</span></div>
+ <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+  <div class="stat"><strong id="hpStat">100 / 100</strong><span>Health</span></div>
+  <div class="stat"><strong id="attackStat">5</strong><span>Attack</span></div>
+  <div class="stat"><strong id="defenseStat">0</strong><span>Defense</span></div>
+  <div class="stat"><strong id="agilityStat">1</strong><span>Agility</span></div>
+ </div>
+ <p class="note" id="derivedStatsNote">Your attributes and equipped gear determine your combat stats.</p>
+</section>
+<section class="panel" style="grid-column:1/-1">
+ <div class="quest-head"><h2>✦ Adventure & Combat</h2><span class="pill" id="battleStatus">READY TO EXPLORE</span></div>
+ <p class="note">Venture beyond the safety of the tavern to meet foes. Choose your actions carefully, claim your spoils, and live to tell the tale.</p>
+ <div class="actions"><button class="btn" id="exploreBtn">⚔ Explore for an Encounter</button></div>
+ <div id="battleArea" style="display:none;margin-top:14px">
+  <div class="shop-layout">
+   <div class="item-card">
+    <div class="item-top"><span class="item-icon">🛡️</span><div><div class="item-name">Your Adventurer</div><div class="item-meta" id="heroBattleLevel">Level 1</div></div></div>
+    <div class="item-meta" id="heroBattleHp">100 / 100 HP</div><div class="bar"><div class="fill" id="heroBattleHpFill"></div></div>
+    <div class="item-meta" id="heroBattleStats"></div>
+   </div>
+   <div class="item-card">
+    <div class="item-top"><span class="item-icon" id="enemyIcon">👾</span><div><div class="item-name" id="enemyName">Forest Slime</div><div class="item-meta" id="enemyLevel">Level 1</div></div></div>
+    <div class="item-meta" id="enemyBattleHp">30 / 30 HP</div><div class="bar"><div class="fill" id="enemyBattleHpFill" style="background:linear-gradient(90deg,#8f3535,#e17c7c)"></div></div>
+    <div class="item-meta" id="enemyBattleStats"></div>
+   </div>
+  </div>
+  <div id="victoryLoot" class="loot-summary" style="display:none"></div>
+  <div class="item-card" style="margin-top:10px">
+   <div class="item-name">Battle Log</div><div id="battleTurn" class="pill" style="display:inline-block;margin:6px 0">YOUR TURN</div><div id="enemyIntent" class="note" style="margin:4px 0 8px">The enemy is watching you...</div><div id="battleLog" class="note" aria-live="polite">An enemy approaches!</div>
+  </div>
+  <div class="actions" id="battleActions">
+   <button class="btn" data-action="attack">⚔ Attack</button>
+   <button class="btn secondary" data-action="ability">✦ Power Strike</button>
+   <button class="btn secondary" data-action="potion">🧪 Use Potion</button>
+   <button class="btn secondary" data-action="defend">🛡 Defend</button>
+   <button class="btn secondary" data-action="flee">↩ Retreat</button>
+  </div>
+ </div>
+ <p class="note">Hardcore rules: defeat costs 20% of carried gold and 10% of current XP. You keep your items and equipment, and recover at half health.</p>
+</section>
+<section class="panel" style="grid-column:1/-1">
+ <div class="quest-head"><h2>✦ Inventory & Equipment</h2><span class="pill" id="inventoryCount">0 ITEMS</span></div>
+ <div class="shop-layout">
+  <div><h3 style="color:var(--gold);font-size:14px;font-weight:normal">Backpack</h3><div class="item-grid" id="inventoryList"></div></div>
+  <div><h3 style="color:var(--gold);font-size:14px;font-weight:normal">Equipped Gear</h3><div class="equipment-list" id="equipmentList"></div></div>
+ </div>
+</section>
+<section class="panel" style="grid-column:1/-1">
+ <div class="quest-head"><h2>✦ Marketplace</h2><span class="pill">SPEND YOUR GOLD</span></div>
+ <div class="item-grid" id="shopList"></div>
+ <p class="note">Purchase gear with gold earned from completing quests. Equip items from your backpack.</p>
+</section>
+</main>
+<footer>Your character, quests, and gear are saved to your account · IRL RPG v0.4C</footer>
+</div><div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://aggogdyofsurtgxhwidm.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_I9Lh5v-VgZBsCNs6PMmWnQ_No-Zp5Mr";
+const cloud = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let currentUser = null;
+let cloudSaveTimer = null;
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+const defaults=[
+ {title:"Move your body for 20 minutes",cat:"Fitness",xp:20,icon:"🏃"},
+ {title:"Study or practice a useful skill",cat:"Intelligence",xp:25,icon:"📚"},
+ {title:"Review your spending or budget",cat:"Wealth",xp:15,icon:"🪙"},
+ {title:"Make progress on a career goal",cat:"Career",xp:20,icon:"🧭"},
+ {title:"Reset one area of your living space",cat:"Lifestyle",xp:15,icon:"🏡"},
+];
+const catIcons={Fitness:"⚔️",Intelligence:"📜",Wealth:"🪙",Career:"🧭",Lifestyle:"🏕️"};
+const names=["Fitness","Intelligence","Wealth","Career","Lifestyle"];
+function fresh(){return {xp:0,gold:0,totalDone:0,streak:0,lastCompleteDay:null,attributes:Object.fromEntries(names.map(n=>[n,0])),day:todayKey(),quests:defaults.slice(0,5).map((q,i)=>({...q,id:"d"+i,done:false})),inventory:[],equipped:{weapon:null,head:null,chest:null,feet:null,accessory:null},hp:100,battle:null,potions:1}}
+let state;
+try{state=JSON.parse(localStorage.getItem("irlrpg-save"))||fresh()}catch{state=fresh()}
+function normalizeState(){
+ if(!Array.isArray(state.inventory))state.inventory=[];
+ if(!state.equipped)state.equipped={};
+ ["weapon","head","chest","feet","accessory"].forEach(slot=>{if(!(slot in state.equipped))state.equipped[slot]=null});
+ if(typeof state.gold!=="number")state.gold=0;
+ if(!state.attributes || typeof state.attributes!=="object")state.attributes={};
+ delete state.attributes.Relationships;
+ state.quests=(Array.isArray(state.quests)?state.quests:[]).filter(q=>q.cat!=="Relationships");
+ names.forEach(n=>{if(typeof state.attributes[n]!=="number")state.attributes[n]=0});
+ if(typeof state.hp!=="number")state.hp=100;
+ if(typeof state.potions!=="number")state.potions=1;
+ if(!("battle" in state))state.battle=null;
+ if(state.battle){
+  if(typeof state.battle.round!=="number")state.battle.round=1;
+  if(typeof state.battle.abilityCooldown!=="number")state.battle.abilityCooldown=0;
+  if(typeof state.battle.defending!=="boolean")state.battle.defending=false;
+  if(!Array.isArray(state.battle.log))state.battle.log=[];
+  if(!state.battle.intent)state.battle.intent={type:"attack",label:"Basic attack"};
+ }
+}
+normalizeState();
+function save(){
+ localStorage.setItem("irlrpg-save",JSON.stringify(state));
+ if(currentUser){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(pushCloudSave,500)}
+}
+async function pushCloudSave(){
+ if(!currentUser)return;
+ const {error}=await cloud.from("player_saves").upsert({user_id:currentUser.id,save_data:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){setCloudStatus("SAVE ERROR");showAuthMessage("Cloud save failed: "+error.message)}
+ else setCloudStatus("SYNCED");
+}
+function setCloudStatus(label){$("cloudStatus").textContent=label}
+function showAuthMessage(message){$("authMessage").textContent=message}
+async function connectAccount(mode){
+ const email=$("authEmail").value.trim(), password=$("authPassword").value;
+ if(!email||password.length<6){showAuthMessage("Enter a valid email and a password with at least 6 characters.");return}
+ showAuthMessage(mode==="signup"?"Creating your account…":"Signing in…");
+ const result=mode==="signup"?await cloud.auth.signUp({email,password}):await cloud.auth.signInWithPassword({email,password});
+ if(result.error){showAuthMessage(result.error.message);return}
+ if(mode==="signup"&&!result.data.session){showAuthMessage("Account created! Check your email for a confirmation link, then return here and sign in.");return}
+ await handleSignedIn(result.data.user || result.data.session?.user);
+}
+async function handleSignedIn(user){
+ if(!user)return;
+ currentUser=user;
+ $("signInBtn").style.display="none";$("signUpBtn").style.display="none";$("signOutBtn").style.display="inline-block";
+ $("authEmail").style.display="none";$("authPassword").style.display="none";
+ showAuthMessage("Signed in as "+user.email+". Loading your cloud save…");setCloudStatus("CONNECTING");
+ const {data,error}=await cloud.from("player_saves").select("save_data").eq("user_id",user.id).maybeSingle();
+ if(error){setCloudStatus("DATABASE ERROR");showAuthMessage("Signed in, but couldn't load your save: "+error.message+". Check Data API permissions.");return}
+ if(data?.save_data){state=data.save_data;normalizeState();localStorage.setItem("irlrpg-save",JSON.stringify(state));showAuthMessage("Cloud save loaded. Your character is synced across devices.");setCloudStatus("SYNCED");render()}
+ else {showAuthMessage("No cloud save found. Uploading this device's current character as your first cloud save…");await pushCloudSave();showAuthMessage("Your current character is now saved to the cloud. Use this same account on your other devices.")}
+}
+async function initializeAuth(){
+ const {data:{session}}=await cloud.auth.getSession();
+ if(session?.user)await handleSignedIn(session.user);
+ cloud.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session?.user&&!currentUser)handleSignedIn(session.user)});
+}
+$("signInBtn").addEventListener("click",()=>connectAccount("signin"));
+$("signUpBtn").addEventListener("click",()=>connectAccount("signup"));
+$("signOutBtn").addEventListener("click",async()=>{await cloud.auth.signOut();currentUser=null;$("signInBtn").style.display="inline-block";$("signUpBtn").style.display="inline-block";$("signOutBtn").style.display="none";$("authEmail").style.display="block";$("authPassword").style.display="block";setCloudStatus("SIGNED OUT");showAuthMessage("Signed out. Your local browser copy remains available.")});
+
+const gearCatalog=[
+ {id:"wood_sword",name:"Wooden Sword",icon:"🗡️",slot:"weapon",slotName:"Weapon",price:25,rarity:"Common",attack:2,defense:0,desc:"A simple blade for a new adventurer."},
+ {id:"iron_sword",name:"Iron Sword",icon:"⚔️",slot:"weapon",slotName:"Weapon",price:100,rarity:"Uncommon",attack:5,defense:0,desc:"A dependable weapon forged from iron."},
+ {id:"leather_cap",name:"Leather Cap",icon:"🪖",slot:"head",slotName:"Head",price:40,rarity:"Common",attack:0,defense:2,desc:"Light protection for the road ahead."},
+ {id:"iron_helm",name:"Iron Helmet",icon:"⛑️",slot:"head",slotName:"Head",price:60,rarity:"Uncommon",attack:0,defense:4,desc:"A sturdy helmet for dangerous quests."},
+ {id:"leather_armor",name:"Leather Armor",icon:"🥋",slot:"chest",slotName:"Chest",price:75,rarity:"Common",attack:0,defense:3,desc:"Flexible armor for everyday adventures."},
+ {id:"iron_boots",name:"Iron Boots",icon:"🥾",slot:"feet",slotName:"Feet",price:55,rarity:"Common",attack:0,defense:2,desc:"Tough boots built for long journeys."},
+ {id:"adventurer_ring",name:"Adventurer's Ring",icon:"💍",slot:"accessory",slotName:"Accessory",price:150,rarity:"Rare",attack:1,defense:1,desc:"A keepsake for a committed adventurer."},
+ {id:"slime_gel",name:"Slime Gel",icon:"🟢",slot:"material",slotName:"Material",rarity:"Common",desc:"A curious bit of gel gathered from a forest slime."},
+ {id:"goblin_ear",name:"Goblin Ear",icon:"👂",slot:"material",slotName:"Material",rarity:"Common",desc:"Proof that you bested a troublesome goblin."},
+ {id:"wolf_pelt",name:"Wolf Pelt",icon:"🐺",slot:"material",slotName:"Material",rarity:"Uncommon",desc:"A thick pelt prized by traveling traders."},
+ {id:"bandit_insignia",name:"Bandit Insignia",icon:"🏴",slot:"material",slotName:"Material",rarity:"Rare",desc:"A stolen insignia taken from a bandit scout."},
+ {id:"ember_shard",name:"Ember Shard",icon:"🔥",slot:"material",slotName:"Material",rarity:"Rare",desc:"A warm, faintly glowing shard from a dangerous foe."},
+ {id:"moonstone",name:"Moonstone",icon:"🌙",slot:"material",slotName:"Material",rarity:"Epic",desc:"A rare stone that glimmers with pale light."}
+];
+function itemById(id){return gearCatalog.find(item=>item.id===id)}
+function renderInventory(){
+ const slots=[["weapon","Weapon"],["head","Head"],["chest","Chest"],["feet","Feet"],["accessory","Accessory"]];
+ $("equipmentList").innerHTML=slots.map(([slot,label])=>{
+  const item=itemById(state.equipped[slot]);
+  return `<div class="equip-row"><span>${label}</span><strong>${item?item.icon+" "+esc(item.name):"Empty"}</strong>${item?`<button class="complete" data-unequip="${slot}">Unequip</button>`:""}</div>`;
+ }).join("");
+ const counts={};state.inventory.forEach(id=>counts[id]=(counts[id]||0)+1);
+ const owned=Object.keys(counts).map(id=>({item:itemById(id),count:counts[id]})).filter(x=>x.item);
+ $("inventoryCount").textContent=`${state.inventory.length} ITEMS`;
+ $("inventoryList").innerHTML=owned.length?owned.map(({item,count})=>`<div class="item-card"><div class="item-top"><span class="item-icon">${item.icon}</span><div><div class="item-name">${esc(item.name)}</div><div class="item-meta ${"rarity-"+item.rarity.toLowerCase()}">${item.slotName} · ${item.rarity}</div></div></div><div class="item-desc">${esc(item.desc)}</div><div class="item-actions"><span class="item-meta">Owned: ${count}</span>${item.slot!=="material"?`<button data-equip="${item.id}">Equip</button>`:""}</div></div>`).join(""):`<div class="empty" style="grid-column:1/-1">Your backpack is empty. Visit the marketplace to find your first item.</div>`;
+ $("shopList").innerHTML=gearCatalog.filter(item=>item.slot!=="material").map(item=>{
+  const owned=state.inventory.includes(item.id);
+  return `<div class="item-card"><div class="item-top"><span class="item-icon">${item.icon}</span><div><div class="item-name">${esc(item.name)}</div><div class="item-meta ${"rarity-"+item.rarity.toLowerCase()}">${item.slotName} · ${item.rarity}</div></div></div><div class="item-desc">${esc(item.desc)}</div><div class="item-actions"><span class="reward">🪙 ${item.price} gold</span><button data-buy="${item.id}" ${state.gold<item.price?"disabled":""}>${owned?"Buy another":"Buy"}</button></div></div>`;
+ }).join("");
+}
+$("inventoryList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-equip]");if(!b)return;
+ const item=itemById(b.dataset.equip);if(!item||item.slot==="material"||!state.inventory.includes(item.id))return;
+ state.equipped[item.slot]=item.id;save();render();toast(item.name+" equipped!");
+});
+$("equipmentList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-unequip]");if(!b)return;
+ state.equipped[b.dataset.unequip]=null;save();render();toast("Item unequipped.");
+});
+$("shopList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-buy]");if(!b)return;
+ const item=itemById(b.dataset.buy);if(!item||state.gold<item.price)return;
+ state.gold-=item.price;state.inventory.push(item.id);save();render();toast("Purchased "+item.name+"!");
+});
+
+
+function equipmentTotals(){
+ let attack=0,defense=0;
+ Object.values(state.equipped).forEach(id=>{const it=itemById(id);if(it){attack+=it.attack||0;defense+=it.defense||0}});
+ return {attack,defense};
+}
+function heroStats(){
+ const a=state.attributes||{},g=equipmentTotals();
+ const level=levelInfo(state.xp).level;
+ const strength=2+Math.floor((a.Fitness||0)/20);
+ const intelligence=2+Math.floor((a.Intelligence||0)/20);
+ const vitality=2+Math.floor((a.Fitness||0)/15);
+ const agility=2+Math.floor((a.Lifestyle||0)/20);
+ const discipline=2+Math.floor(((a.Career||0)+(a.Lifestyle||0))/40);
+ const maxHp=80+vitality*10+level*5;
+ const attack=3+strength+Math.floor(intelligence/2)+g.attack;
+ const defense=Math.floor(vitality/2)+g.defense;
+ return {level,strength,intelligence,vitality,agility,discipline,maxHp,attack,defense};
+}
+function updateHeroHp(){const s=heroStats();state.hp=Math.max(0,Math.min(s.maxHp,state.hp));}
+function renderCombatStats(){
+ const s=heroStats();updateHeroHp();
+ $("hpStat").textContent=`${state.hp} / ${s.maxHp}`;$("attackStat").textContent=s.attack;
+ $("defenseStat").textContent=s.defense;$("agilityStat").textContent=s.agility;
+ $("derivedStatsNote").textContent=`Strength ${s.strength} · Intelligence ${s.intelligence} · Vitality ${s.vitality} · Discipline ${s.discipline} · Potions ${state.potions}`;
+}
+const enemies=[
+ {name:"Forest Slime",icon:"🟢",hp:34,attack:5,defense:0,xp:25,gold:12,loot:[{id:"slime_gel",chance:.72},{id:"potion",chance:.12}]},
+ {name:"Wild Goblin",icon:"👺",hp:42,attack:7,defense:1,xp:32,gold:16,loot:[{id:"goblin_ear",chance:.62},{id:"wood_sword",chance:.06},{id:"potion",chance:.16}]},
+ {name:"Cave Wolf",icon:"🐺",hp:48,attack:8,defense:1,xp:38,gold:20,loot:[{id:"wolf_pelt",chance:.58},{id:"leather_cap",chance:.08},{id:"potion",chance:.15}]},
+ {name:"Bandit Scout",icon:"🗡️",hp:55,attack:9,defense:2,xp:45,gold:24,loot:[{id:"bandit_insignia",chance:.52},{id:"iron_sword",chance:.06},{id:"potion",chance:.16}]},
+ {name:"Moss Troll",icon:"🧌",hp:78,attack:11,defense:3,xp:62,gold:34,loot:[{id:"slime_gel",chance:.35},{id:"wolf_pelt",chance:.32},{id:"iron_helm",chance:.10},{id:"potion",chance:.20}]},
+ {name:"Ember Wraith",icon:"👻",hp:68,attack:13,defense:2,xp:72,gold:40,loot:[{id:"ember_shard",chance:.48},{id:"adventurer_ring",chance:.035},{id:"potion",chance:.22}]},
+ {name:"Ancient Golem",icon:"🗿",hp:105,attack:14,defense:5,xp:95,gold:55,loot:[{id:"moonstone",chance:.22},{id:"ember_shard",chance:.35},{id:"iron_helm",chance:.12},{id:"potion",chance:.24}]}
+];
+function chooseEnemyIntent(){
+ const options=[
+  {type:"attack",label:"⚔️ Preparing a basic attack",multiplier:1},
+  {type:"heavy",label:"💥 Preparing a heavy strike",multiplier:1.65}
+ ];
+ return options[Math.floor(Math.random()*options.length)];
+}
+function beginEncounter(){
+ if(state.battle){toast("Finish your current encounter first.");return}
+ state.lastLootSummary=null;
+ const h=heroStats(),pool=Math.min(enemies.length,Math.max(3,Math.ceil(h.level/1.5)+1));
+ const base=enemies[Math.floor(Math.random()*pool)];
+ const scale=1+Math.max(0,h.level-1)*0.22;
+ const enemy={...base,maxHp:Math.round(base.hp*scale),hp:Math.round(base.hp*scale),
+  attack:Math.round(base.attack*scale),defense:base.defense+Math.floor((h.level-1)/4),
+  xp:Math.round(base.xp*scale),gold:Math.round(base.gold*scale)};
+ state.battle={enemy,round:1,defending:false,abilityCooldown:0,intent:chooseEnemyIntent(),
+  log:[base.name+" blocks your path. Watch its stance before choosing your move."]};
+ save();render();toast("An enemy approaches!");
+}
+function battleLog(message){
+ if(!state.battle)return;
+ state.battle.log.unshift(message);state.battle.log=state.battle.log.slice(0,7);
+}
+function finishBattle(won){
+ const b=state.battle;if(!b)return;
+ if(won){
+  const e=b.enemy;state.xp+=e.xp;state.gold+=e.gold;
+  const drops=[];
+  (e.loot||[]).forEach(entry=>{if(Math.random()<entry.chance){if(entry.id==="potion"){state.potions++;drops.push("🧪 Healing Potion")}else{state.inventory.push(entry.id);const item=itemById(entry.id);if(item)drops.push(`${item.icon} ${item.name}`)}}});
+  const bonusGold=Math.random()<.18?Math.max(2,Math.round(e.gold*.5)):0;
+  if(bonusGold){state.gold+=bonusGold;drops.push(`🪙 Bonus ${bonusGold} gold`)}
+  const summary=`<strong>🏆 Victory!</strong><div class="loot-line">+${e.xp} XP · +${e.gold+bonusGold} gold</div><div class="loot-line">${drops.length?"Loot: "+drops.map(esc).join(" · "):"No item drops this time. The spoils will come with your next victory."}</div>`;
+  state.lastLootSummary=summary;state.battle=null;save();render();toast(`Victory! +${e.xp} XP · +${e.gold+bonusGold} gold${drops.length?" · Loot collected":""}`);
+ }else{
+  const lostGold=Math.min(state.gold,Math.ceil(state.gold*0.20));
+  const lostXp=Math.min(state.xp,Math.ceil(state.xp*0.10));
+  state.gold-=lostGold;state.xp-=lostXp;
+  const h=heroStats();state.hp=Math.ceil(h.maxHp/2);state.battle=null;
+  save();render();toast(`Defeated. Lost ${lostGold} gold and ${lostXp} XP. Your gear is safe.`);
+ }
+}
+function enemyTurn(){
+ const b=state.battle;if(!b)return;
+ const h=heroStats(),intent=b.intent||{type:"attack",multiplier:1,label:"Basic attack"};
+ let damage=Math.max(1,Math.round(b.enemy.attack*(intent.multiplier||1)-h.defense));
+ if(b.defending)damage=Math.max(1,Math.ceil(damage/2));
+ state.hp=Math.max(0,state.hp-damage);b.defending=false;
+ battleLog(`${b.enemy.name} uses ${intent.type==="heavy"?"Heavy Strike":"Attack"} for ${damage} damage.`);
+ if(state.hp<=0){finishBattle(false);return}
+ b.round++;
+ b.abilityCooldown=Math.max(0,b.abilityCooldown-1);
+ b.intent=chooseEnemyIntent();
+ save();render();
+}
+function doBattleAction(action){
+ const b=state.battle;if(!b)return;
+ const h=heroStats(),e=b.enemy;
+ let damage=0;
+ if(action==="attack"){
+  const critical=Math.random()<Math.min(0.30,0.05+h.agility*0.015);
+  damage=Math.max(1,h.attack+Math.floor(Math.random()*4)-e.defense);
+  if(critical)damage=Math.round(damage*1.75);
+  e.hp=Math.max(0,e.hp-damage);
+  battleLog(critical?`Critical hit! You deal ${damage} damage.`:`You strike ${e.name} for ${damage} damage.`);
+ }else if(action==="ability"){
+  if(b.abilityCooldown>0){toast(`Power Strike recharges in ${b.abilityCooldown} more turn(s).`);return}
+  damage=Math.max(2,Math.round(h.attack*1.8)-e.defense);
+  e.hp=Math.max(0,e.hp-damage);b.abilityCooldown=2;
+  battleLog(`Power Strike deals ${damage} damage!`);
+ }else if(action==="potion"){
+  if(state.potions<=0){toast("You don't have any healing potions.");return}
+  const healed=Math.min(h.maxHp-state.hp,35);
+  if(healed<=0){toast("Your health is already full.");return}
+  state.potions--;state.hp+=healed;
+  battleLog(`You drink a potion and recover ${healed} HP.`);
+ }else if(action==="defend"){
+  b.defending=true;battleLog("You raise your guard. The next incoming attack is reduced by half.");
+ }else if(action==="flee"){
+  state.battle=null;save();render();toast("You retreated safely. No rewards earned.");return;
+ }else{return}
+ if(e.hp<=0){finishBattle(true);return}
+ save();render();enemyTurn();
+}
+function renderBattle(){
+ const b=state.battle;$("battleArea").style.display=b?"block":"none";const lootPanel=$("victoryLoot");lootPanel.style.display=(!b&&state.lastLootSummary)?"block":"none";lootPanel.innerHTML=(!b&&state.lastLootSummary)?state.lastLootSummary:"";
+ $("battleStatus").textContent=b?"IN BATTLE":"READY TO EXPLORE";
+ $("exploreBtn").disabled=!!b;$("exploreBtn").textContent=b?"Encounter in progress":"⚔ Explore for an Encounter";
+ if(!b)return;
+ const h=heroStats(),e=b.enemy;
+ $("heroBattleLevel").textContent=`Level ${h.level}`;$("heroBattleHp").textContent=`${state.hp} / ${h.maxHp} HP`;
+ $("heroBattleHpFill").style.width=(state.hp/h.maxHp*100)+"%";
+ $("heroBattleStats").textContent=`Attack ${h.attack} · Defense ${h.defense} · Crit ${Math.round(Math.min(0.30,0.05+h.agility*0.015)*100)}%`;
+ $("enemyIcon").textContent=e.icon;$("enemyName").textContent=e.name;
+ $("enemyLevel").textContent=`Level ${Math.max(1,Math.round(1+(h.level-1)*0.6))}`;
+ $("enemyBattleHp").textContent=`${e.hp} / ${e.maxHp} HP`;
+ $("enemyBattleHpFill").style.width=(e.hp/e.maxHp*100)+"%";
+ $("enemyBattleStats").textContent=`Attack ${e.attack} · Defense ${e.defense}`;
+ $("battleTurn").textContent=`ROUND ${b.round} · YOUR TURN`;
+ $("enemyIntent").textContent=(b.intent?.label||"The enemy is preparing an attack.")+". Defend to reduce the next hit.";
+ $("battleLog").innerHTML=b.log.map(x=>`<div>${esc(x)}</div>`).join("");
+ $("battleActions").querySelectorAll("button").forEach(btn=>{
+  btn.disabled=false;
+  if(btn.dataset.action==="ability"){
+   btn.disabled=(b.abilityCooldown||0)>0;
+   btn.textContent=btn.disabled?`✦ Power Strike (${b.abilityCooldown})`:"✦ Power Strike";
+  }
+  if(btn.dataset.action==="potion")btn.disabled=state.potions<=0||state.hp>=h.maxHp;
+ });
+}
+$("exploreBtn").addEventListener("click",beginEncounter);
+$("battleActions").addEventListener("click",e=>{const btn=e.target.closest("button[data-action]");if(btn)doBattleAction(btn.dataset.action)});
+
+function levelInfo(xp){let level=1,remaining=xp;while(remaining>=level*100){remaining-=level*100;level++}return {level,into:remaining,need:level*100}}
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",2300)}
+function rotateIfNewDay(){if(state.day!==todayKey()){state.day=todayKey();state.quests=makeSuggestions();save()}}
+function makeSuggestions(){let pool=defaults.slice().sort(()=>Math.random()-.5);return pool.slice(0,5).map((q,i)=>({...q,id:"d"+Date.now()+i,done:false}))}
+function render(){
+ rotateIfNewDay();let l=levelInfo(state.xp);$("today").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+ $("levelLabel").textContent=`LEVEL ${l.level} · ${l.level<3?"NOVICE":l.level<6?"ADVENTURER":l.level<10?"VETERAN":"HERO"}`;
+ $("xpLabel").textContent=`${l.into} / ${l.need} XP`; $("xpFill").style.width=(l.into/l.need*100)+"%";
+ $("doneCount").textContent=state.totalDone;$("streakCount").textContent=state.streak;$("goldCount").textContent=state.gold;
+ let done=state.quests.filter(q=>q.done).length;$("questProgress").textContent=`${done} / ${state.quests.length} COMPLETE`;
+ $("questList").innerHTML=state.quests.length?state.quests.map(q=>`<div class="quest ${q.done?"done":""}"><div class="qicon">${q.icon||catIcons[q.cat]||"✦"}</div><div class="qbody"><div class="qtitle">${esc(q.title)}</div><div class="qmeta">${esc(q.cat)}</div></div><div class="reward">+${q.xp} XP</div><button class="complete" data-id="${q.id}" ${q.done?"disabled":""}>${q.done?"Done":"Complete"}</button></div>`).join(""):`<div class="empty">No quests yet. Generate a quest board or add your own.</div>`;
+ $("attributes").innerHTML=names.map(n=>`<div class="catrow"><span>${catIcons[n]} ${n}</span><div class="catbar"><i style="width:${Math.min(100,state.attributes[n]||0)}%"></i></div><span>${state.attributes[n]||0}</span></div>`).join("");
+ renderInventory();renderCombatStats();renderBattle();
+ save();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("questList").addEventListener("click",e=>{let b=e.target.closest("button[data-id]");if(!b)return;let q=state.quests.find(q=>q.id===b.dataset.id);if(!q||q.done)return;q.done=true;state.xp+=q.xp;state.gold+=Math.max(1,Math.round(q.xp/5));state.totalDone++;state.attributes[q.cat]=(state.attributes[q.cat]||0)+Math.max(5,Math.round(q.xp/2));let today=todayKey();if(state.lastCompleteDay!==today){let yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);let y=yesterday.toLocaleDateString("en-CA");state.streak=state.lastCompleteDay===y?state.streak+1:1;state.lastCompleteDay=today}let old=levelInfo(state.xp-q.xp).level,newL=levelInfo(state.xp).level;save();render();toast(newL>old?`LEVEL UP! You reached level ${newL}! ✨`:`Quest complete! +${q.xp} XP · +${Math.max(1,Math.round(q.xp/5))} gold`)});
+$("rerollBtn").addEventListener("click",()=>{if(state.quests.some(q=>q.done)&&!confirm("Replace today's board? Completed quests will disappear, but earned XP stays."))return;state.quests=makeSuggestions();save();render();toast("A fresh set of quests awaits.")});
+$("resetDayBtn").addEventListener("click",()=>{if(!confirm("Reset today's quest board? Earned XP and completed quest history totals will stay."))return;state.quests=makeSuggestions();save();render();toast("Daily board reset.")});
+$("questForm").addEventListener("submit",e=>{e.preventDefault();let title=$("taskName").value.trim();if(!title)return;let cat=$("taskCategory").value,xp=Number($("taskXP").value);state.quests.push({id:"c"+Date.now(),title,cat,xp,icon:catIcons[cat],done:false});$("taskName").value="";save();render();toast("Quest added to your board.")});
+render();
+initializeAuth();
+</script>
+</body></html>
